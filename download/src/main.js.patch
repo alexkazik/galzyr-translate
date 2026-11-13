@@ -1,6 +1,6 @@
---- web-base/js/main.js	2026-03-28 20:38:23
-+++ web-base/js/main-patched.js	2026-03-30 18:04:40
-@@ -133,7 +133,7 @@
+--- web-base/js/main.js	2026-11-13 18:00:54
++++ web-base/js/main-patched.js	2026-11-13 18:06:08
+@@ -137,7 +137,7 @@
  	for (var i = 1; i < soundNames.length; i++) {
  		var audioName = soundNames[i];
  		allAudio['sound'][audioName] = new Howl({
@@ -9,7 +9,7 @@
  			html5: true,
  			volume: getSetting('volumeSound')/100,
  		});
-@@ -144,7 +144,7 @@
+@@ -148,7 +148,7 @@
  	for (var i = 1; i < musicNames.length; i++) {
  		var audioName = musicNames[i];
  		allAudio['music'][audioName] = new Howl({
@@ -18,7 +18,7 @@
  			html5: true,
  			volume: getSetting('volumeMusic')/100,
  		});
-@@ -672,6 +672,8 @@
+@@ -691,6 +691,8 @@
  
  function newSpeech(message) {
  	var msg = new SpeechSynthesisUtterance();
@@ -27,7 +27,7 @@
  	msg.lang = language;
  
  	if (['safari-ios', 'safari-mac'].includes(deviceType) && language == 'en-GB') {
-@@ -746,8 +748,28 @@
+@@ -765,8 +767,28 @@
  
  $(document).ready(function() {
  	// ALWAYS disable dev mode for the generated static HTML version
@@ -57,7 +57,7 @@
  	// WARN ABOUT LEAVING THE EDITOR IF THERE ARE UNSAVED CHANGES
  	window.onbeforeunload = function() {
  		if (preventReload && currentTrack != null) {
-@@ -776,7 +798,7 @@
+@@ -795,7 +817,7 @@
  	// ================================================ //
  
  	if ($('body').hasClass('encyclopedia-enabled')) {
@@ -66,7 +66,7 @@
  		if (autoOpen || forceNewStories) {
  			jsonURL += '?v='+Date.now();
  		} else {
-@@ -799,7 +821,7 @@
+@@ -818,7 +840,7 @@
  		encyclopediaLoaded = true;
  	}
  
@@ -75,7 +75,7 @@
  	if (autoOpen || forceNewStories) {
  		jsonURL += '?v='+Date.now();
  	} else {
-@@ -898,7 +920,7 @@
+@@ -917,7 +939,7 @@
  		}
  
  		// Attempt to load service worker
@@ -84,7 +84,7 @@
  		swURL += '?language='+language;
  		swURL += '&audio-format='+audioFormat;
  		if ($('body').hasClass('encyclopedia-enabled')) swURL += '&encyclopedia=1';
-@@ -910,7 +932,7 @@
+@@ -929,7 +951,7 @@
  			swURL += '&url-parameters=' + encodeURIComponent(currentURL.search);
  		}
  
@@ -93,7 +93,7 @@
  			console.log('Service worker registered successfully.', reg);
  			registration = reg;
  		}).catch(function (e) {
-@@ -1921,7 +1943,8 @@
+@@ -1977,7 +1999,8 @@
  
  	function switchScene(newSceneId, gameEnd = false, forceGameEnd = false, sendData = false, newGame = false, sceneListId = false) {
  		// Send play data

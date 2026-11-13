@@ -1,5 +1,5 @@
---- web-base/service-worker.js	2026-05-24 09:23:17
-+++ web-base/service-worker-patched.js	2026-05-24 09:31:47
+--- web-base/service-worker.js	2026-11-13 18:01:07
++++ web-base/service-worker-patched.js	2026-11-13 18:06:08
 @@ -4,10 +4,10 @@
  var LANGUAGE = 'en-GB';
  var CACHE_NAME = 'Lands-V'+VERSION;

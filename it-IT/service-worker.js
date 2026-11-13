@@ -1,7 +1,7 @@
 fan_base_url_prefix = "/galzyr-translate/it-IT";
 console.log('[ServiceWorker] Initialising...');
 
-var VERSION = '2.1.24';
+var VERSION = '2.2';
 var LANGUAGE = 'en-GB';
 var CACHE_NAME = 'Lands-V'+VERSION;
 var FILES_TO_CACHE = [
@@ -87,27 +87,46 @@ self.addEventListener('activate', function(event) {
 
 // Cache-first fetch for assets
 self.addEventListener("fetch", (event) => {
-	const url = new URL(event.request.url);
-	// We only try to find items from our cache that were originally saved there
-	// Otherwise, we could end up saving random files there, like those requested by browser extensions
-	// Requests not on the cache list are normally handled by the browser via network.
-	if (FILES_TO_CACHE.includes(url.pathname + url.search)) {
-		event.respondWith(cacheFirst(event.request));
+	const request = event.request;
+    const url = new URL(request.url);
+
+	// Do dot try to get or save anything to cache if it
+	// - Isn't a GET request
+	// - Is from a different domain (like plugins)
+    if (
+		request.method !== "GET" ||
+		url.origin !== self.location.origin
+	) {
+		return;
 	}
+
+	event.respondWith(cacheFirst(request));
+
+	// OLD CODE: Checked if FILES_TO_CACHE had the requested file in it, but that was commonly emptied between sessions = failed to fetch anything from cache
+	// const url = new URL(event.request.url);
+	// // We only try to find items from our cache that were originally saved there
+	// // Otherwise, we could end up saving random files there, like those requested by browser extensions
+	// // Requests not on the cache list are normally handled by the browser via network.
+	// if (FILES_TO_CACHE.includes(url.pathname + url.search)) {
+	// 	event.respondWith(cacheFirst(event.request));
+	// }
 });
 
 async function cacheFirst(request) {
 	const cachedResponse = await caches.match(request);
+	
 	if (cachedResponse) {
 		return cachedResponse;
 	}
+
+	// If the cache didn't have the file, fetch it online and also store it in the cache
 	try {
 		const networkResponse = await fetch(request);
 		// networkResponse.status 206 is a partial response (with large files, like music)
 		// It doesn't like to be put in cache
-		if (networkResponse.ok || networkResponse.status !== 206) {
+		if (networkResponse.ok && networkResponse.status !== 206) {
 			const cache = await caches.open(CACHE_NAME);
-			cache.put(request, networkResponse.clone());
+			await cache.put(request, networkResponse.clone());
 		}
 		return networkResponse;
 	} catch (error) {

@@ -76,6 +76,7 @@ var settings = {
 	'scrollSpeed':			'default',
 	'sceneListDividers':	'disabled',
 	'sendData':				'enabled',
+	'mysteryFontDecoder':	'disabled',
 	'settingsShown':		'false',
 };
 var settingsDefault = $.extend(true,{},settings);
@@ -127,6 +128,9 @@ var allAudio = {
 	'sound': {},
 	'music': {},
 };
+
+const mysteryDaySequence = [6, 2, 1, 5, 7, 3, 4];
+var currentDaySequence = [];
 
 // ================================================ //
 // MARK: Music + sounds
@@ -469,6 +473,15 @@ function setSetting(setting, newValue, updateUI = false, playSounds = true) {
 		updateSettingButtons(setting, newValue);
 	} else if (setting == 'sendData') {
 		updateSettingButtons(setting, newValue);
+	} else if (setting == 'mysteryFontDecoder') {
+		// Decode what mystery font shows
+		if (newValue == 'enabled') {
+			// Show proper text after mystery font in [brackets]
+			$('body').addClass('mystery-font-decoder');
+		} else {
+			// Hider proper text after mystery font
+			$('body').removeClass('mystery-font-decoder');
+		}
 	}
 
 	if (!playSounds) disableSounds = false;
@@ -606,13 +619,19 @@ mysterySpeechDictionary = {
 }
 
 function jumbleMysteryText($block) {
-	if($block.find('.mystery').length !== 0) {
-		$block.find('.mystery').each(function(){
-			var text = scrambleText($(this).text(), 1);
-			$(this).html(text);
-			console.log('scrambled: ' + text);
-		});
+	// We can always remove the decoded part as we either scramble the original or not
+	$block.find('.decoder').remove();
+
+	if (getSetting('mysteryFontDecoder') == 'disabled') {
+		if($block.find('.mystery').length !== 0) {
+			$block.find('.mystery').each(function(){
+				var text = scrambleText($(this).text(), 1);
+				$(this).html(text);
+				// console.log('scrambled: ' + text);
+			});
+		}
 	}
+
 	return $block;
 }
 
@@ -1404,6 +1423,31 @@ $(document).ready(function() {
 	// MARK: Notification banner
 	// ================================================ //
 
+	function mysteryFontDecoderToggle() {
+		if (getSetting('mysteryFontDecoder') == 'enabled') {
+			setSetting('mysteryFontDecoder', 'disabled');
+			mysteryFontDecoderNotify($('.notification-decoder-disabled'));
+		} else {
+			setSetting('mysteryFontDecoder', 'enabled');
+			mysteryFontDecoderNotify($('.notification-decoder-enabled'));
+		}
+	}
+
+	function mysteryFontDecoderNotify($notificationDiv) {
+		playSound('volume-adjustment');
+		$notificationDiv.addClass('show');
+		setTimeout(() => {
+			$notificationDiv.find('.message').addClass('animate');
+		}, $notificationDiv.data('delay-animation-ms'));
+		
+		setTimeout(() => {
+			$notificationDiv.removeClass('show');
+			setTimeout(() => {
+				$notificationDiv.find('.message').removeClass('animate');
+			}, 2000);
+		}, 8000);
+	}
+
 	function notify(action, msg) {
 		if (action == 'refresh') {
 			$('.notification-update .icon').text('[RFR]');
@@ -1535,12 +1579,24 @@ $(document).ready(function() {
 		});
 		$('.day-list li').removeClass('chosen').addClass('not-chosen');
 		$('.day-list li.day-'+day).removeClass('not-chosen').addClass('chosen');
+		checkDaySequence(day);
 	}
 
 	function dayTokenStep() {
 		var width =		Math.round($('.day-token').css('width').replace('px', '')),
 			margin =	Math.round($('.monday').css('margin-right').replace('px', ''));
 		return width + margin;
+	}
+
+	function checkDaySequence(newDay) {
+		currentDaySequence.push(newDay);
+		if (currentDaySequence.length > 7) {
+			currentDaySequence.shift();
+		}
+
+		if (currentDaySequence.toString() == mysteryDaySequence.toString()) {
+			mysteryFontDecoderToggle();
+		}
 	}
 
 	// Update day token spot when the window is resized
